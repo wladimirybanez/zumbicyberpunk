@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Dead Run</title>
+<meta name="claude:search" content="Dead Run, jogo 3D de tiro com multidão e portões (crowd shooter, gate runner) em clima cyberpunk zumbi. Uma heroína de rabo de cavalo roxo e jaqueta de caveira atira sem parar numa ponte à noite. O jogador desliza para juntar aliados nos portões +1, destruir cargas que melhoram a arma e segurar a horda até o chefe.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#17112b">
+</head>
+<body data-state="menu">
+<canvas id="view" aria-label="Heroína atira numa horda de zumbis sobre uma ponte"></canvas>
+
+<main id="menu" class="layer">
+  <h1><span>Dead</span><span>Run</span></h1>
+  <p>Monte o esquadrão, melhore a arma e segure a horda.</p>
+  <div id="picker" hidden><button id="prev" class="quiet" aria-label="Fase anterior">‹</button><b id="levelName">Fase 1</b><button id="succ" class="quiet" aria-label="Próxima fase">›</button></div>
+  <button id="start" class="main">Jogar</button>
+</main>
+
+<div id="hud" class="layer">
+  <div id="hurt"></div>
+  <div class="top">
+    <div id="squadBox" aria-label="Esquadrão"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="6.500" r="4.500"/><path d="M3 22c0-6 4-9 9-9s9 3 9 9z"/></svg><span id="squad">1</span></div>
+    <div class="route"><div id="track"><div id="bar"></div></div><span id="phase"></span> · <span id="barName"></span></div>
+    <button id="pause" aria-label="Pausar"><svg viewBox="0 0 24 24"><path d="M5 3h5v18H5zM14 3h5v18h-5z"/></svg></button>
+  </div>
+  <div id="toast" role="status"></div>
+  <div id="hint"><p>Arraste para os lados</p><div><b>+1</b>passe e ganhe aliados</div><div><b>Horda</b>não deixe encostar</div><div><b>Carga</b>destrua para melhorar a arma</div></div>
+  <div id="weapon"></div>
+</div>
+
+<div id="paused" class="layer"><div id="panel" class="sheet" role="dialog" aria-label="Pausa">
+  <h2>Pausa</h2>
+  <div class="actions"><button id="resume" class="main">Continuar</button><button id="restart" class="quiet">Recomeçar</button><button id="quit" class="quiet">Menu</button></div>
+  <h3>Som e controles</h3>
+  <div class="row"><label for="music">Música</label><input id="music" type="range" min="0" max="1" step="0.05"><output id="musicValue"></output></div>
+  <div class="row"><label for="sfx">Efeitos</label><input id="sfx" type="range" min="0" max="1" step="0.05"><output id="sfxValue"></output></div>
+  <div class="row"><label for="sensitivity">Sensibilidade</label><input id="sensitivity" type="range" min="0.5" max="2" step="0.1"><output id="sensitivityValue"></output></div>
+  <label class="row">Inverter direção<input id="inverted" type="checkbox"></label>
+  <label class="row">Tremor da câmera<input id="shake" type="checkbox"></label>
+  <div class="row" role="radiogroup" aria-label="Qualidade">Qualidade<div class="seg">
+    <label><input type="radio" name="quality" value="baixa"><span>Baixa</span></label>
+    <label><input type="radio" name="quality" value="media"><span>Média</span></label>
+    <label><input type="radio" name="quality" value="alta"><span>Alta</span></label></div></div>
+  <h3>Desempenho neste aparelho</h3>
+  <table><thead><tr><th>Tela</th><th>FPS médio</th><th>Pior 1%</th><th>Jogado</th></tr></thead><tbody>
+    <tr><th>Em pé</th><td id="retratoFps"></td><td id="retratoLow"></td><td id="retratoTime"></td></tr>
+    <tr><th>Deitado</th><td id="paisagemFps"></td><td id="paisagemLow"></td><td id="paisagemTime"></td></tr></tbody></table>
+  <p id="tech"></p>
+  <button id="copy" class="quiet">Copiar resultado</button>
+  <textarea id="manual" hidden readonly aria-label="Resultado do teste"></textarea>
+</div></div>
+
+<div id="end" class="layer"><div class="sheet" role="dialog" aria-labelledby="endTitle">
+  <h2 id="endTitle"></h2><p id="endText"></p>
+  <dl><div><dt>Eliminados</dt><dd id="endKills"></dd></div><div><dt>Esquadrão</dt><dd id="endSquad"></dd></div><div><dt>Nível da arma</dt><dd id="endWeapon"></dd></div></dl>
+  <div class="actions"><button id="next" class="main">Próxima fase</button><button id="again" class="quiet">Jogar de novo</button><button id="home" class="quiet">Menu</button></div>
+</div></div>
+
+<div id="fail">Não foi possível iniciar o 3D neste navegador. Atualize o navegador ou tente outro aparelho.</div>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+# DEAD RUN
+
+Atirador de portões com multidão, em clima cyberpunk zumbi. Deslize, junte aliados, melhore a arma e segure a horda.
+
+- **Esquerda:** portões +1, mais gente atirando
+- **Meio:** a horda
+- **Direita:** cargas para destruir e ganhar uma arma melhor
+
+**Tecnologia:** Three.js + TypeScript, no navegador. **Versão:** 0.2.0, protótipo.
+
+## Rodar
+Com Node.js instalado:
+```
+npm install
+npm run dev       joga e atualiza ao salvar
+npm test          testes das regras
+npm run balance   mede a dificuldade com robôs
+npm run build     gera dist/index.html, um arquivo só
+```
+
+## Onde mexer
+- Dificuldade, armas e faixas: `src/config.ts`
+- Cores: `src/art/palette.ts`
+- Personagens: `src/art/characters.ts`
+
+Documentos em `Documentation/`: comece pelo `GDD.md`.

@@ -1,0 +1,25 @@
+{
+  "name": "deadrun",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "test": "vitest run --exclude tests/balance.test.ts",
+    "check": "tsc --noEmit",
+    "build": "tsc --noEmit && vite build",
+    "balance": "vitest run tests/balance.test.ts --disable-console-intercept"
+  },
+  "dependencies": {
+    "@fontsource/barlow-condensed": "^5.3.1",
+    "@fontsource/protest-revolution": "^5.3.1",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.187.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4",
+    "vite-plugin-singlefile": "^2.3.4",
+    "vitest": "^5.1.2"
+  }
+}
