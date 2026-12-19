@@ -14,6 +14,7 @@ async function boot() {
   const settings = loadSettings();
   const game = new Game(document.getElementById('view') as HTMLCanvasElement, settings);
   new Hud(game, settings);
+  if (import.meta.env.DEV) (window as unknown as { __game: Game }).__game = game; // so na oficina
   if (Capacitor.isNativePlatform()) void App.addListener('backButton', () => { // botao Voltar do Android
     if (game.state === 'playing') game.pause();
     else if (game.state === 'menu') void App.exitApp();

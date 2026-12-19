@@ -25,11 +25,11 @@ export class CameraRig {
     this.x += (playerX * p.followX - this.x) * (1 - Math.exp(-9 * dt));
     this.crowd += (Math.min(1, squad / 36) - this.crowd) * (1 - Math.exp(-2 * dt)); // grupo grande: recua um pouco
 
-    const a = 2.72 + Math.sin(this.time * 0.3) * 0.12, radius = 3.9 - wide * 0.7;
-    this.from.set(Math.sin(a) * radius, 1.25, Math.cos(a) * radius);
+    const a = 2.78 + Math.sin(this.time * 0.3) * 0.12, radius = 4.0 - wide * 0.5;
+    this.from.set(Math.sin(a) * radius, 1.3, Math.cos(a) * radius);
     this.to.set(this.x + Math.sin(k * Math.PI) * 4, p.height + this.crowd * 1.8, p.back + this.crowd * 2.6); // contorna em vez de atravessar
     this.camera.position.lerpVectors(this.from, this.to, k);
-    this.menuLook.set(wide * 0.95, 1.12 - (1 - wide) * 0.42, wide * 0.35);
+    this.menuLook.set(wide * 0.95, 1.08 - (1 - wide) * 0.36, wide * 0.35);
     this.look.set(this.x, 0.8, -p.lookAhead);
     this.camera.lookAt(this.menuLook.lerp(this.look, k));
     this.shake *= Math.exp(-8 * dt);

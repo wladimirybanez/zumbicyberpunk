@@ -6,7 +6,7 @@ Atirador de portões com multidão, em clima cyberpunk zumbi. Deslize, junte ali
 - **Meio:** a horda
 - **Direita:** cargas para destruir e ganhar uma arma melhor
 
-**Tecnologia:** Three.js + TypeScript, no navegador. **Versão:** 0.2.0, protótipo.
+**Tecnologia:** Three.js + TypeScript, no navegador. **Versão:** 0.3.0, protótipo.
 
 ## Rodar
 Com Node.js instalado:
@@ -26,6 +26,6 @@ O arquivo vem em um `.zip`; dentro está o `DeadRun.apk`. Serve para teste, não
 ## Onde mexer
 - Dificuldade, armas e faixas: `src/config.ts`
 - Cores: `src/art/palette.ts`
-- Personagens: `src/art/characters.ts`
+- Personagens: `Tools/models` (veja o README de lá)
 
 Documentos em `Documentation/`: comece pelo `GDD.md`.

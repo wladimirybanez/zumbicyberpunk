@@ -10,13 +10,14 @@
 | DR-204 | Cargas e cinco armas | em revisão |
 | DR-205 | Som e música sintetizados | em revisão, falta ouvir em aparelho |
 | DR-206 | Menu, pausa, vitória, derrota, salvamento de fase | em revisão |
-| DR-106 | **Teste no celular: FPS, toque, dificuldade** | **aguardando o dono do projeto** |
-| DR-301 | Modelo 3D definitivo da heroína (GLB) | planejada, depende do arquivo |
+| DR-106 | Primeiro teste do dono: lento, fácil, personagem quadrada, chefe repetido | atendido na 0.3.0 |
+| DR-107 | **Novo teste: ritmo, dificuldade, chefes, FPS** | **aguardando o dono do projeto** |
+| DR-301 | Heroína com corpo humano realista | em revisão |
 | DR-302 | Blindado, Explosivo, Vomitador | planejada |
-| DR-303 | Segundo chefe | planejada |
+| DR-303 | Quatro chefes | em revisão |
 | DR-304 | Sucata e melhorias permanentes | planejada |
 | DR-305 | Trechos especiais: salto, curva, portões móveis | planejada |
-| DR-306 | Rever facilidade das fases 1 a 5 | planejada, depende de DR-106 |
+| DR-306 | Rever facilidade das fases 1 a 5 | em revisão |
 | DR-801 | APK de teste com Capacitor no GitHub Actions | em revisão, falta instalar em aparelho |
 
 Aceite de DR-106: 30 FPS ou mais na horda da fase 3 em aparelho intermediário.

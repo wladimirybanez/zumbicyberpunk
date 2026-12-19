@@ -79,6 +79,7 @@ export class Sound {
     if (win) [392, 523, 659, 784, 1047].forEach((f, i) => { this.tone('triangle', f, f, i > 3 ? 0.9 : 0.2, 0.2, i * 0.12); this.tone('square', f / 2, f / 2, 0.2, 0.05, i * 0.12); });
     else [330, 294, 247, 165].forEach((f, i) => this.tone('triangle', f, f * 0.98, 0.5, 0.18, i * 0.26));
   }
+  warn(): void { if (!this.ready('warn', 0.25)) return; [0, 0.13].forEach((t) => this.tone('square', 740, 700, 0.09, 0.12, t)); this.lower(0.4); }
   click(): void { if (this.ctx) this.hiss(1800, 1.5, 0.025, 0.25); }
 
   private lower(seconds: number): void {
@@ -86,7 +87,7 @@ export class Sound {
     g.cancelScheduledValues(t); g.setTargetAtTime(0.35, t, 0.03); g.setTargetAtTime(1, t + seconds, 0.25);
   }
 
-  /** Synthwave em 112 BPM; camadas entram conforme a tensao sobe (0 a 1). */
+  /** Synthwave em 138 BPM; camadas entram conforme a tensao sobe (0 a 1). */
   setIntensity(v: number): void { this.intensity = v; }
   startMusic(): void {
     if (!this.ctx || this.timer) return;
@@ -95,7 +96,7 @@ export class Sound {
   }
   stopMusic(): void { clearInterval(this.timer); this.timer = 0; }
   private schedule(): void {
-    const c = this.ctx!, len = 60 / 112 / 4;
+    const c = this.ctx!, len = 60 / 138 / 4;
     if (c.state !== 'running') return;
     if (this.nextNote < c.currentTime - 0.3) this.nextNote = c.currentTime; // voltou de pausa
     for (; this.nextNote < c.currentTime + 0.16; this.nextNote += len, this.step++) {

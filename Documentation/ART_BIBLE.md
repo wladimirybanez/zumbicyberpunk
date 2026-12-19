@@ -1,4 +1,4 @@
-# ART BIBLE v0.2
+# ART BIBLE v0.3
 
 ## A heroína
 
@@ -6,12 +6,9 @@ Referência oficial: `referencias/heroina-ficha.png`, fornecida pelo dono do pro
 
 O que o modelo atual já traz da ficha: rabo de cavalo preto e roxo com mechas soltas, franja, jaqueta curta preta aberta, caveira neon nas costas, no ombro e no top, barriga à mostra, cinto com bolsas marrons e corrente, dispositivo ciano, calça cargo com tiras e coldres, joelheiras, botas com sola neon, luvas, fuzil com faixas ciano e roxa.
 
-**É um modelo provisório**, esculpido por código em low-poly. Não tem o realismo da ilustração. Para chegar perto dela é preciso um modelo 3D de verdade:
-- formato **GLB**, até 8 mil triângulos, textura de até 1024 px, esqueleto humanoide;
-- animações: correr atirando, parada, morrer;
-- origem: artista 3D ou gerador de 3D a partir da imagem, conferindo se a licença permite uso comercial.
+Corpo, rosto e esqueleto partem da base humana do **MakeHuman (CC0)**. Roupas, cabelo, caveiras e fuzil são feitos por código em `Tools/models`. É low-poly estilizado: fiel à ficha, mas abaixo do realismo da ilustração.
 
-A troca se concentra em `src/art/characters.ts` e `src/art/Crowd.ts`; as regras do jogo não mudam.
+Aliado, zumbis e chefes usam a mesma base, com formas, roupas e cores próprias. Para refazer: ver `Tools/models/README.md`.
 
 ## Paleta (`src/art/palette.ts`)
 

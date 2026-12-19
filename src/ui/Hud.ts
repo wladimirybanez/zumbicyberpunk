@@ -1,3 +1,4 @@
+import { BOSSES } from '../config';
 import type { Game, Orientation, State } from '../core/Game';
 import { type Quality, type Settings, saveSettings } from '../core/settings';
 
@@ -39,7 +40,7 @@ export class Hud {
     game.onTick = () => this.tick();
     game.onNotice = (n) => {
       if (n.kind === 'hurt') return pulse('hurt', 'on');
-      set('toast', n.kind === 'arena' ? 'Segure a horda!' : n.text);
+      set('toast', n.text);
       $('toast').dataset.kind = n.kind;
       pulse('toast', 'on');
     };
@@ -49,6 +50,7 @@ export class Hud {
   private levels(): void {
     const { level, unlocked } = this.game;
     set('levelName', `Fase ${level}`);
+    set('levelBoss', `Chefe: ${this.game.battle.spec.bosses.map((k) => BOSSES[k].name).join(' e ')}`);
     $<HTMLButtonElement>('prev').disabled = level <= 1;
     $<HTMLButtonElement>('succ').disabled = level >= unlocked;
     $('picker').hidden = unlocked < 2;
@@ -63,7 +65,7 @@ export class Hud {
     if (s === 'won' || s === 'lost') {
       const won = s === 'won';
       set('endTitle', won ? 'Horda contida' : 'O esquadrão caiu');
-      set('endText', won ? `Fase ${this.game.level} concluída com ${b.weapon.name}.` : b.phase === 'lost' && b.boss ? 'O Açougueiro chegou até você. Destrua mais cargas antes da arena.' : b.weaponLevel === 0 ? 'Destrua as cargas da direita para melhorar a arma.' : 'Volte ao centro quando a horda chegar perto.');
+      set('endText', won ? `Fase ${this.game.level} concluída com ${b.weapon.name}.` : b.bosses.length ? BOSSES[b.bosses[0].boss!.kind].tip : b.weaponLevel === 0 ? 'Destrua as cargas da direita para melhorar a arma.' : 'Volte ao centro quando a horda chegar perto.');
       set('endKills', b.kills); set('endSquad', b.count); set('endWeapon', b.weaponLevel + 1);
       $('next').hidden = !won;
       $('again').className = won ? 'quiet' : 'main';
@@ -75,10 +77,10 @@ export class Hud {
     if (g.state !== 'playing') return;
     if (b.count !== this.squad) { if (this.squad >= 0 && b.count > this.squad) pulse('squadBox', 'pop'); this.squad = b.count; set('squad', b.count); }
     set('weapon', b.weapon.name + (b.damageBonus > 1 ? ` +${Math.round((b.damageBonus - 1) * 100)}%` : ''));
-    const boss = b.boss && b.phase !== 'run';
-    $('bar').style.transform = `scaleX(${boss ? Math.max(0, b.boss!.hp / b.boss!.max) : b.progress})`;
+    const boss = b.bosses.length > 0, full = b.bosses.reduce((s, k) => s + k.max, 0), hp = b.bosses.reduce((s, k) => s + Math.max(0, k.hp), 0);
+    $('bar').style.transform = `scaleX(${boss ? hp / full : b.progress})`;
     $('track').dataset.boss = boss ? '1' : '';
-    set('barName', boss ? 'O Açougueiro' : `${Math.max(0, Math.ceil(b.spec.length - b.distance))} m até a arena`);
+    set('barName', boss ? b.bosses.map((k) => BOSSES[k.boss!.kind].name).join(' e ') : `${Math.max(0, Math.ceil(b.spec.length - b.distance))} m até a arena`);
     if (b.distance > 16) $('hint').classList.remove('on');
   }
 
@@ -93,7 +95,7 @@ export class Hud {
 
   private async copy(): Promise<void> {
     const t = (id: string) => $(id).textContent, line = (o: Orientation) => `${o}: ${t(`${o}Fps`)} FPS, pior 1% ${t(`${o}Low`)}, ${t(`${o}Time`)}`;
-    const text = ['DEAD RUN 0.2', line('retrato'), line('paisagem'), t('tech'), `Fase ${this.game.level} · Qualidade: ${this.settings.quality}`, navigator.userAgent].join('\n');
+    const text = ['DEAD RUN 0.3', line('retrato'), line('paisagem'), t('tech'), `Fase ${this.game.level} · Qualidade: ${this.settings.quality}`, navigator.userAgent].join('\n');
     try { await navigator.clipboard.writeText(text); set('copy', 'Copiado'); } catch {
       const out = $<HTMLTextAreaElement>('manual');
       out.hidden = false; out.value = text; out.select();

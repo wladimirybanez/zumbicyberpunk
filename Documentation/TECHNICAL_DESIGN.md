@@ -43,7 +43,11 @@ tests/             battle.test (regras), bots e balance.test (dificuldade)
 
 **Tempo fixo.** A batalha anda em passos de 1/60 s. Celular lento desenha menos quadros, mas joga a mesma partida.
 
-**Multidão.** `Crowd` usa um único esqueleto invisível: faz a pose de uma pessoa, copia para o lote, faz a da próxima. Cada parte do corpo é desenhada uma vez para todos. São 130 zumbis com cerca de 12 desenhos.
+**Multidão.** `Crowd` usa um esqueleto invisível de 17 ossos: faz a pose de uma pessoa, guarda numa textura, faz a da próxima. A placa de vídeo lê a textura e dobra a pele. Cada multidão inteira é **um** desenho. As mãos acham o fuzil por cinemática inversa (`poses.ts`).
+
+**Modelos.** Formato próprio compacto, embutido no jogo (`model.ts`), gerado em `Tools/models`.
+
+**Resolução adaptativa.** Se o jogo passa 1,5 s abaixo de 45 FPS, a resolução baixa um degrau; no limite, as sombras desligam.
 
 **Portões.** Não há colisão física. Quando a linha do portão passa pela heroína, olhamos de que lado ela está. Num par, a linha do meio separa: sempre um, nunca os dois.
 
@@ -63,7 +67,7 @@ Metas: 30 FPS estáveis em aparelho intermediário (33,3 ms por quadro); 60 FPS 
 
 | Risco | Gravidade | Prevenção | Sinal de alerta |
 |---|---|---|---|
-| Muitos personagens animados | Alta | Teto de 130 zumbis e 36 pessoas desenhadas; pool; desenho em lote | Custo de animação subindo com a horda |
+| Muitos personagens animados | Alta | Teto de 130 zumbis e 30 pessoas desenhadas; pool; desenho em lote | Custo de animação subindo com a horda |
 | Brilho (bloom) e transparência cyberpunk | Alta | Sem bloom: halo em textura, já em uso no núcleo da mochila | GPU é o gargalo |
 | Aquecimento reduz o desempenho após minutos | Alta | Teste contínuo de 15 min; limite de FPS selecionável | FPS cai com o tempo |
 | Coletor de lixo causa engasgos | Média | Nenhum objeto novo por quadro em combate | Picos no profiler |

@@ -1,5 +1,15 @@
 # CHANGELOG
 
+## 0.3.0 — 19/12/2026 — Resposta ao primeiro teste do dono do projeto
+Retorno recebido: lento, sem dificuldade, personagem quadrada, chefe sempre igual.
+- **Ritmo:** corrida de 4,2 para 8 m/s; tiros, zumbis e música mais rápidos.
+- **Personagens refeitos** sobre uma base humana CC0 (MakeHuman), com pele contínua e mãos no fuzil. Heroína, aliado, dois zumbis e quatro chefes.
+- **Quatro chefes** com aparência e ataques próprios; em dupla a partir da fase 5. Golpes anunciados no chão.
+- **Dificuldade:** horda engrossa ao longo da fase, portões −2 no meio dos +1, brutamontes, cargas mais resistentes.
+- **Desempenho:** cada multidão é um desenho só; a resolução cai sozinha se o aparelho não acompanhar.
+- Corrigido: reforços de chefe se perdiam; dupla podia repetir chefe.
+- 24 testes automáticos. Testado em navegador de mesa automatizado. Não testado em celular.
+
 ## 19/12/2026 — App Android
 - Capacitor 8.7.1, ícone próprio, tela cheia, tela sempre ligada, botão Voltar pausa o jogo.
 - Automação do GitHub Actions que monta o APK de teste.

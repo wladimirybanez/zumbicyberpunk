@@ -9,7 +9,7 @@ import { LaneMotion, dragToMeters } from '../src/domain/laneMotion';
 import { play, player, still } from './bots';
 
 const gate = (o: Partial<Gate>): Gate => ({ op: '+', value: 1, x: 0, z: -0.01, half: 2, pair: 0, used: false, ...o });
-const quiet = () => { const b = new Battle(1); b.step(1 / 60); b.zombies = []; b.gates = []; b.crates = []; b.events = []; return b; };
+const quiet = () => { const b = new Battle(1); b.step(1 / 60); b.zombies = []; b.gates = []; b.crates = []; b.events = []; b.count = 1; return b; };
 const run = (b: Battle, n: number) => { for (let i = 0; i < n; i++) b.step(1 / 60); };
 
 describe('portoes', () => {
@@ -77,10 +77,10 @@ describe('combate', () => {
 
 describe('dificuldade', () => {
   const rate = (l: number, bot = player(4)) => { let w = 0; for (let s = 0; s < 15; s++) w += play(l, bot, s + 1, 0.4).won ? 1 : 0; return w / 15; };
-  it('fase 1 perdoa; ficar parado perde; fase 8 e mais dura que a 1', () => {
-    expect(rate(1)).toBeGreaterThan(0.9);
+  it('fase 1 e vencivel; ficar parado perde; fase 7 e mais dura', () => {
+    expect(rate(1)).toBeGreaterThan(0.6);
     expect(rate(1, still)).toBeLessThan(0.2);
-    expect(rate(8)).toBeLessThan(rate(1));
+    expect(rate(7)).toBeLessThan(rate(1));
   }, 60000);
   it('cada fase tem mais zumbis, vida e chefe mais forte', () => {
     for (let l = 1; l < 8; l++) {
@@ -91,6 +91,33 @@ describe('dificuldade', () => {
   it('nunca passa dos limites de desempenho', () => {
     const b = new Battle(30);
     for (let i = 0; i < 60 * 120; i++) { b.count = 60; b.x = Math.sin(i / 40) * 4; b.step(1 / 60); expect(b.zombies.length).toBeLessThanOrEqual(CONFIG.maxZombies + 1); expect(b.bullets.length).toBeLessThanOrEqual(CONFIG.maxBullets); b.events.length = 0; }
+  });
+});
+
+describe('chefes', () => {
+  const arena = (l: number) => { const b = new Battle(l); b.distance = b.spec.length; b.step(1 / 60); b.zombies = [...b.bosses]; return b; };
+  it('cada uma das quatro primeiras fases tem um chefe diferente; depois vem dupla', () => {
+    expect(new Set([1, 2, 3, 4].map((l) => levelSpec(l).bosses[0])).size).toBe(4);
+    for (let l = 5; l <= 20; l++) { const k = levelSpec(l).bosses; expect(k).toHaveLength(2); expect(k[0]).not.toBe(k[1]); }
+  });
+  it('golpe anunciado acerta quem fica e poupa quem desvia', () => {
+    for (const dodge of [false, true]) {
+      const b = arena(1); b.count = 1; b.spots = formation(1); b.zombies = [];
+      for (let i = 0; i < 600 && !b.hazards.length; i++) { b.zombies = [...b.bosses]; b.bosses[0].hp = 1e9; b.step(1 / 60); }
+      expect(b.hazards).toHaveLength(1);
+      if (dodge) b.x = b.hazards[0].x + 3;
+      for (let i = 0; i < 70; i++) b.step(1 / 60);
+      expect(b.phase).toBe(dodge ? 'arena' : 'lost');
+    }
+  });
+  it('blindado quase nao sente com o nucleo fechado', () => {
+    const b = arena(4), o = b.bosses[0]; o.z = -8; b.x = o.x; o.boss!.clock = -1; const hp = o.hp;
+    for (let i = 0; i < 30; i++) b.step(1 / 60);
+    expect(o.boss!.open).toBe(false); expect(hp - o.hp).toBeLessThan(hp * 0.01);
+  });
+  it('matriarca chama reforcos', () => {
+    const b = arena(3); for (let i = 0; i < 60 * 6; i++) { b.bosses[0].hp = 1e9; b.count = 20; b.step(1 / 60); }
+    expect(b.kills + b.zombies.length).toBeGreaterThan(4);
   });
 });
 

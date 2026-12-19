@@ -4,11 +4,12 @@ import {
 import { Kit, surface } from '../art/Kit';
 import { Crowd } from '../art/Crowd';
 import { Glyphs } from '../art/Glyphs';
-import { ally, heroine, rifle, zombie } from '../art/characters';
+import { CAST } from '../art/cast';
+import { rifleShape } from '../art/rifle';
 import { PALETTE as P } from '../art/palette';
-import { survivorPose, zombiePose } from '../art/poses';
+import { heroPose, survivorPose, zombiePose } from '../art/poses';
 import type { Battle, BattleEvent, Zombie } from '../domain/battle';
-import { CONFIG as C } from '../config';
+import { BOSSES, CONFIG as C, type BossKind } from '../config';
 
 /** Lote simples: um objeto repetido muitas vezes. */
 class Batch {
@@ -41,9 +42,11 @@ const SHARDS = 260;
 /** Desenha a batalha. So le o estado; nunca altera regras. */
 export class BattleView {
   readonly root = new Group();
-  private readonly hero = new Crowd(heroine(), surface(0xb04dff, 0.8), 1);
-  private readonly allies = new Crowd(ally(), surface(0x35c8e8, 0.75), C.maxVisibleSquad + 30);
-  private readonly dead = new Crowd(zombie(), surface(0xc8f59a, 0.7), C.maxZombies + 50);
+  private readonly hero = new Crowd(CAST.heroine(), 1, 0xb04dff, 0.75);
+  readonly allies = new Crowd(CAST.ally(), C.maxVisibleSquad + 30, 0x35c8e8, 0.7);
+  private readonly horde = [new Crowd(CAST.man(), C.maxZombies + 50, 0xc8f59a, 0.55, false), new Crowd(CAST.woman(), C.maxZombies + 50, 0xc8f59a, 0.55, false)];
+  private readonly bosses = new Map<BossKind, Crowd>();
+  private readonly strips: Batch;
   private readonly blobs: Batch;
   private readonly bullets: Batch;
   private readonly flashes: Batch;
@@ -60,7 +63,7 @@ export class BattleView {
   private readonly tint = new Color();
   private readonly placed: { x: number; z: number }[] = [];
   private time = 0;
-  softShadows = false; // discos baratos, quando a sombra real esta desligada
+  softShadows = false; // discos baratos sob os aliados, quando a sombra real esta desligada
   private recoil = 0;
 
   constructor() {
@@ -68,6 +71,7 @@ export class BattleView {
     this.blobs = new Batch(new CircleGeometry(0.42, 12).rotateX(-Math.PI / 2), new MeshBasicMaterial({ color: 0x0c0918, transparent: true, opacity: 0.4, depthWrite: false }), 230);
     this.bullets = new Batch(new BoxGeometry(0.07, 0.07, 1.15), glow(), C.maxBullets);
     this.flashes = new Batch(new OctahedronGeometry(0.15, 0), glow(), C.maxVisibleSquad);
+    this.strips = new Batch(new PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new MeshBasicMaterial({ transparent: true, opacity: 0.42, depthWrite: false, fog: false }), 24);
     this.panes = new Batch(new PlaneGeometry(1, 1), new ShaderMaterial({
       transparent: true, depthWrite: false, side: 2,
       vertexShader: 'varying vec2 u; varying vec3 c; void main(){ u = uv; c = instanceColor; gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position,1.); }',
@@ -86,12 +90,14 @@ export class BattleView {
       for (let i = 0; i < 3; i++) crate.box([0.125, 0.14, 0.07], P.black, [s * 0.95, 0.4 + i * 0.36, 0.66], [0, 0, 0.5]);
     }
     this.crates = new Batch(crate.geometry(), surface(P.purple, 0.5), 8);
-    this.prizes = new Batch(rifle().geometry(), new MeshBasicMaterial({ color: 0x3df2c8, fog: false }), 8);
+    this.prizes = new Batch(rifleShape(), new MeshBasicMaterial({ color: 0x3df2c8, fog: false }), 8);
     this.shards = new Batch(new OctahedronGeometry(1, 0), new MeshBasicMaterial({ fog: false }), SHARDS);
     this.crates.mesh.castShadow = this.posts.mesh.castShadow = true;
     this.panes.mesh.renderOrder = 3;
-    this.root.add(this.blobs.mesh, this.hero.group, this.allies.group, this.dead.group, this.posts.mesh, this.crates.mesh, this.prizes.mesh, this.shards.mesh, this.bullets.mesh, this.flashes.mesh, this.panes.mesh, this.glyphs.mesh);
+    this.root.add(this.blobs.mesh, this.strips.mesh, this.hero.group, this.allies.group, ...this.horde.map((h) => h.group), this.posts.mesh, this.crates.mesh, this.prizes.mesh, this.shards.mesh, this.bullets.mesh, this.flashes.mesh, this.panes.mesh, this.glyphs.mesh);
   }
+
+  shadowAllies(on: boolean): void { this.allies.castShadow = on; }
 
   reset(): void {
     this.falling = []; this.ghosts = []; this.popups = [];
@@ -105,11 +111,13 @@ export class BattleView {
     else if (e.type === 'kill') {
       const z = e.zombie, boss = z.kind === 'boss';
       this.falling.push({ z, t: 0, dir: z.seed > 0.5 ? 1 : -1 });
-      this.burst(z.x, boss ? 2 : 0.9, z.z, boss ? 60 : 4, P.rot, boss ? 7 : 3.4, boss ? 0.16 : 0.07);
+      this.burst(z.x, boss ? 2 : 0.9, z.z, boss ? 60 : z.kind === 'brute' ? 16 : 4, P.rot, boss ? 7 : 3.4, boss ? 0.16 : 0.07);
       if (boss) this.burst(z.x, 2, z.z, 40, P.purple, 8, 0.12);
     } else if (e.type === 'crate') {
       this.burst(e.x, 0.8, e.z, 22, P.graphite, 5, 0.15); this.burst(e.x, 1, e.z, 26, P.cyan, 6, 0.08);
     } else if (e.type === 'crush') this.burst(e.x, 0.8, e.z, 24, P.gold, 5, 0.13);
+    else if (e.type === 'strike') for (let i = 0; i < 9; i++) this.burst(e.x + (Math.random() - 0.5) * e.half * 2, 0.1, -i * 1.6 + 3, 6, P.bad, 7, 0.13);
+    else if (e.type === 'summon') this.burst(e.x, 1, e.z, 40, 0x9dff5a, 7, 0.12);
     else if (e.type === 'lost') for (const s of e.spots) { this.ghosts.push({ ...s, t: 0 }); this.burst(s.x, 1, s.z, 6, P.bad, 3, 0.07); }
     else if (e.type === 'gate') {
       const d = e.after - e.before;
@@ -132,9 +140,9 @@ export class BattleView {
     this.time += dt;
     this.recoil = Math.max(0, this.recoil - dt * 13);
     const t = this.time, run = menu ? 0 : b.phase === 'run' ? 1 : 0, lean = Math.max(-1, Math.min(1, lateral / 11));
-    const all = [this.blobs, this.bullets, this.flashes, this.panes, this.posts, this.crates, this.prizes, this.shards];
+    const all = [this.blobs, this.strips, this.bullets, this.flashes, this.panes, this.posts, this.crates, this.prizes, this.shards];
     all.forEach((x) => x.begin());
-    this.glyphs.begin(); this.hero.begin(); this.allies.begin(); this.dead.begin();
+    this.glyphs.begin(); this.hero.begin(); this.allies.begin(); this.horde.forEach((h) => h.begin()); this.bosses.forEach((h) => h.begin());
 
     // --- esquadrao: cada um desliza ate o seu lugar ---
     const n = menu ? 1 : b.count > 0 ? b.spots.length : 0, k = 1 - Math.exp(-11 * dt), w = b.weapon;
@@ -144,24 +152,23 @@ export class BattleView {
       if (i) { s.x += (tx - s.x) * k; s.z += (tz - s.z) * k; } else { s.x = tx; s.z = tz; }
       const crowd = i ? this.allies : this.hero, r = crowd.rig;
       r.root.position.set(s.x, 0, s.z);
-      r.root.scale.setScalar(menu ? 1.16 : i ? 1.15 : 1.36);
-      survivorPose(r, t + i * 0.37, run, lean, this.recoil, menu ? 1 : 0);
+      r.root.scale.setScalar(menu ? 1.1 : i ? 1.12 : 1.34);
+      if (menu) heroPose(r, t); else survivorPose(r, t + i * 0.37, run, lean, this.recoil);
       crowd.commit(this.tint.setRGB(1, 1, 1));
-      if (this.softShadows) this.blobs.put(s.x, 0.015, s.z + 0.1);
-      if (this.recoil > 0.55 && !menu) this.flashes.put(s.x + 0.1, 1.5, s.z - 1.4, 0.8 + Math.random() * 0.6, undefined, 1.8, w.color, 0, Math.random() * 3);
+      if (i && this.softShadows) this.blobs.put(s.x, 0.015, s.z + 0.1);
+      if (this.recoil > 0.55 && !menu) this.flashes.put(s.x + 0.12, 1.62, s.z - 1.15, 0.8 + Math.random() * 0.6, undefined, 1.8, w.color, 0, Math.random() * 3);
     }
     this.placed.length = n;
     this.ghosts = this.ghosts.filter((g) => {
       g.t += dt;
       const r = this.allies.rig, f = Math.min(1, g.t / 0.35);
       survivorPose(r, t, 0, 0, 0);
-      r.root.position.set(g.x, 0.1 * f, g.z + g.t * 3.2); r.root.rotation.set(f * 1.45, 0, 0); r.root.scale.setScalar(1.15);
+      r.root.position.set(g.x, 0.1 * f, g.z + g.t * 3.2); r.root.rotation.set(f * 1.45, 0, 0); r.root.scale.setScalar(1.12);
       this.allies.commit(this.tint.setScalar(1 - f * 0.8)); // a luz se apaga
       return g.t < 0.9;
     });
 
     // --- horda ---
-    const dr = this.dead.rig;
     for (const z of b.zombies) this.zombie(z, t, 0, 0);
     this.falling = this.falling.filter((f) => {
       f.t += dt;
@@ -170,10 +177,16 @@ export class BattleView {
       this.zombie(f.z, t, Math.min(1, f.t / (len * 0.6)), f.dir);
       return f.t < len;
     });
-    dr.root.rotation.set(0, 0, 0);
 
     for (const s of b.bullets) this.bullets.put(s.x, 1.25, s.z, 1, 1, Math.min(1, s.travelled / 1.2 + 0.2), w.color, -s.vx / C.bulletSpeed, 0, 1.2);
 
+    // --- golpes anunciados: a faixa enche ate o impacto ---
+    for (const h of b.hazards) {
+      const k = h.t / h.warn, blink = 0.55 + 0.45 * Math.sin(h.t * 26);
+      this.strips.put(h.x, 0.03, -9, h.half * 2, 1, 30, P.bad, 0, 0, 0.5 + 0.35 * blink);
+      this.strips.put(h.x, 0.04, 6 - 15 * k, h.half * 2, 1, 30 * k, 0xff1f1f, 0, 0, 1);
+      for (const s of [-1, 1]) this.strips.put(h.x + s * h.half, 0.05, -9, 0.1, 1, 30, 0xff5040, 0, 0, 1.6);
+    }
     // --- portoes ---
     for (const g of b.gates) {
       const bad = g.op === '-', h = g.pair ? 2.5 : 1.45, c = bad ? P.bad : g.op === '×' ? P.purple : P.good, width = g.half * 2 - 0.2;
@@ -204,22 +217,39 @@ export class BattleView {
       return p.t < 0.85;
     });
     all.forEach((x) => x.end());
-    this.glyphs.end(); this.hero.end(); this.allies.end(); this.dead.end();
+    this.glyphs.end(); this.hero.end(); this.allies.end(); this.horde.forEach((h) => h.end()); this.bosses.forEach((h) => h.end());
+  }
+
+  private bossCrowd(kind: BossKind): Crowd {
+    let c = this.bosses.get(kind);
+    if (!c) {
+      const rim = { butcher: 0xff8a6a, alpha: 0xff3d5e, matriarch: 0x9dff5a, armored: 0xffa64d }[kind];
+      this.bosses.set(kind, c = new Crowd(CAST[kind](), 3, rim, 0.7));
+      c.begin();
+      this.root.add(c.group);
+    }
+    return c;
   }
 
   private zombie(z: Zombie, t: number, fall: number, dir: number): void {
-    const r = this.dead.rig, boss = z.kind === 'boss', size = boss ? 3 : z.kind === 'runner' ? 1.14 : 1.2 + z.seed * 0.14;
-    const bite = boss && z.bite > C.bossContactTime - 0.5 ? (z.bite - C.bossContactTime + 0.5) * 2 : 0;
-    zombiePose(r, t * (boss ? 0.6 : 1), z.seed, z.speed, fall, bite);
-    r.root.position.set(z.x, fall * 0.12, z.z);
+    const boss = z.boss, crowd = boss ? this.bossCrowd(boss.kind) : this.horde[z.kind === 'brute' || z.seed < 0.55 ? 0 : 1], r = crowd.rig;
+    const size = boss ? BOSSES[boss.kind].scale : z.kind === 'brute' ? 1.85 : z.kind === 'runner' ? 1.16 : 1.2 + z.seed * 0.14;
+    let act = boss ? boss.act : 0;
+    if (boss && z.bite > C.bossContactTime - 0.4) act = Math.max(act, (z.bite - C.bossContactTime + 0.4) * 2.5);
+    zombiePose(r, t * (boss ? 0.62 : z.kind === 'brute' ? 0.7 : 1), z.seed, boss ? (boss.kind === 'alpha' ? 4.5 : 2) : z.speed, fall, act);
+    if (boss?.kind === 'alpha') { r.chest.rotation.x -= 0.35; r.head.rotation.x += 0.5; } // anda curvado
+    if (boss?.kind === 'butcher') { r.armRL.rotation.x = 0.9 - act * 0.6; r.handR.rotation.x = -1.0; }
+    if (boss?.kind === 'matriarch') { r.armLU.rotation.set(0.5 + act * 1.6, 0, -0.5 - act * 0.5); r.armRU.rotation.set(0.5 + act * 1.6, 0, 0.5 + act * 0.5); r.hips.position.y += 0.12 + Math.sin(t * 2) * 0.04; }
+    const hop = boss && boss.leap > 0 ? Math.sin(Math.min(1, (1.15 - boss.leap) / 1.15) * Math.PI) * 2.2 : 0;
+    r.root.position.set(z.x, fall * 0.12 + hop, z.z);
     r.root.rotation.set(fall * 1.45, Math.PI + fall * dir * 0.8, 0);
     r.root.rotation.order = 'YXZ';
-    r.root.scale.set(size * (boss ? 1.3 : z.kind === 'runner' ? 1 : 1.16), size, size);
-    const g = 1.15 + z.seed * 0.45;
-    if (boss) this.tint.setRGB(1.15, 0.72, 0.8); else if (z.kind === 'runner') this.tint.setRGB(1.35, 0.85, 0.62); else this.tint.setRGB(g, g, g * (0.85 + z.seed * 0.4));
-    if (z.flash > 0.05 && !fall) this.tint.addScalar(z.flash * (boss ? 0.45 : 1.4));
+    r.root.scale.set(size * (z.kind === 'brute' ? 1.3 : 1.05), size, size);
+    const g = 1.05 + z.seed * 0.4;
+    if (boss) this.tint.setScalar(boss.open ? 1.15 : 0.62); else if (z.kind === 'brute') this.tint.setRGB(1.25, 0.8, 0.75); else if (z.kind === 'runner') this.tint.setRGB(1.5, 0.9, 0.6); else this.tint.setRGB(g, g, g * (0.85 + z.seed * 0.4));
+    if (z.flash > 0.05 && !fall) this.tint.addScalar(z.flash * (boss ? 0.5 : 1.6));
     if (fall) this.tint.multiplyScalar(1 - fall * 0.45);
-    this.dead.commit(this.tint);
-    if (!fall && this.softShadows) this.blobs.put(z.x, 0.012, z.z, boss ? 3 : 1);
+    crowd.commit(this.tint);
+    if (!fall && (!boss || this.softShadows)) this.blobs.put(z.x, 0.012, z.z, boss ? 2.6 : z.kind === 'brute' ? 2 : 1);
   }
 }

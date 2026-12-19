@@ -1,4 +1,4 @@
-# DEAD RUN — GDD v0.2
+# DEAD RUN — GDD v0.3
 
 19/12/2026. O conceito mudou a pedido do dono do projeto: de corrida com portões para **atirador de portões com multidão**.
 
@@ -24,48 +24,62 @@ Uma ou duas vezes por fase aparece **"escolha um"**: ×2 de um lado, −N do out
 
 | Regra | Valor |
 |---|---|
-| Início | 1 pessoa na fase 1; +1 a cada duas fases, até 6 |
-| +1 | Grupos de cinco, depois uma pausa |
+| Início | 1 pessoa na fase 1; +1 a cada duas fases, até 5 |
+| +1 | Grupos de cinco, depois uma pausa; da fase 2 em diante alguns viram −2 |
+| Brutamontes | Muita vida; encostar custa 5 |
 | Contato com zumbi | −1 pessoa, e o zumbi some |
 | Portão negativo | Nunca deixa menos de 1 |
 | Quem cai | Sempre o aliado do fundo; a heroína é a última |
-| Chefe encostado | A cada 1,5 s: −3 pessoas e mais 12% do grupo |
+| Golpe anunciado | Faixa vermelha no chão; 65% de quem estiver dentro cai |
+| Chefe encostado | A cada 1,1 s: −4 pessoas e mais 20% do grupo |
 | Vitória | Arena limpa |
-| Máximo desenhado | 36 pessoas; acima disso o dano é somado |
+| Máximo desenhado | 30 pessoas; acima disso o dano é somado |
 
 ## Armas
 
 | Nível | Arma | Dano | Tiros/s | Projéteis |
 |---|---|---|---|---|
-| 1 | Fuzil neon | 1 | 4,5 | 1 |
-| 2 | Fuzil de pulso | 1,5 | 5 | 1 |
-| 3 | Cano duplo | 1,5 | 5 | 2 |
-| 4 | Leque de arco | 1,7 | 5,5 | 3 |
-| 5 | Lança-prisma | 2,4 | 6 | 3, atravessa 1 |
+| 1 | Fuzil neon | 1 | 6,5 | 1 |
+| 2 | Fuzil de pulso | 1,5 | 7 | 1 |
+| 3 | Cano duplo | 1,5 | 7 | 2 |
+| 4 | Leque de arco | 1,7 | 7,5 | 3 |
+| 5 | Lança-prisma | 2,4 | 8 | 3, atravessa 1 |
 | 6+ | Dano +20% por nível | | | |
 
 A arma recomeça no nível 1 a cada fase.
 
 ## Inimigos
 
-Errante (todas as fases), Corredor (a partir da 3), **O Açougueiro** (chefe de cada arena). Próximos: Blindado, Explosivo, Vomitador.
+Errante, Corredor e Brutamontes. Próximos: Blindado comum, Explosivo, Vomitador.
+
+## Chefes
+
+| Fase | Chefe | Ataque | Como vencer |
+|---|---|---|---|
+| 1 | O Açougueiro | Golpe de cutelo na sua faixa | Sair da faixa vermelha |
+| 2 | O Alfa | Troca de lado e salta sobre o grupo | Seguir com a mira e desviar do salto |
+| 3 | A Matriarca | Chama reforços e cobre meia ponte | Derrubar rápido |
+| 4 | O Blindado | Pancada em meia ponte | Só sente dano com o núcleo do peito aceso |
+| 5+ | Dupla diferente a cada fase | Os dois ao mesmo tempo | |
+
+Com menos de 40% de vida, o chefe acelera.
 
 ## Dificuldade
 
-Fórmulas em `src/config.ts`, função `levelSpec`. Medida com jogadores automáticos, 40 partidas por caso (`npm run balance`):
+Vitórias de robôs, 40 partidas por caso (`npm run balance`). Robô não é gente: mostra tendência.
 
-| Fase | Joga bem | Joga mediano | Erra o "escolha um" | Só pega +1 | Fica parado |
-|---|---|---|---|---|---|
-| 1 | 100% | 100% | 100% | 100% | 0% |
-| 2 | 100% | 100% | 90% | 100% | 0% |
-| 3 | 98% | 100% | 90% | 100% | 0% |
-| 4 | 100% | 100% | 100% | 75% | 0% |
-| 5 | 100% | 100% | 98% | 70% | 0% |
-| 6 | 83% | 83% | 85% | 73% | 0% |
-| 7 | 75% | 98% | 53% | 83% | 0% |
-| 8 | 78% | 85% | 45% | 78% | 0% |
+| Fase | Reação rápida | Média | Lenta | Erra o "escolha um" | Só pega +1 | Parado |
+|---|---|---|---|---|---|---|
+| 1 | 90% | 78% | 93% | 0% | 0% | 0% |
+| 2 | 95% | 63% | 90% | 0% | 0% | 0% |
+| 3 | 83% | 98% | 95% | 0% | 0% | 0% |
+| 4 | 68% | 70% | 68% | 0% | 0% | 0% |
+| 5 | 60% | 50% | 60% | 0% | 0% | 0% |
+| 6 | 73% | 58% | 70% | 0% | 0% | 0% |
+| 7 | 35% | 68% | 33% | 0% | 0% | 0% |
+| 8 | 43% | 68% | 68% | 0% | 0% | 0% |
 
-**Pontos a resolver com gente jogando:** nas fases 1 a 3 dá para vencer ignorando as cargas; as fases 1 a 5 podem estar fáceis; o robô "bom" não é melhor que o "mediano" nas fases 7 e 8, então ele mede mal o teto. Robô não é gente: estes números mostram tendência, não a dificuldade real.
+**Limite conhecido:** o robô rápido não joga melhor que o lento, então a tabela não mede habilidade fina.
 
 ## Telas prontas
 
