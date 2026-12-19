@@ -1,0 +1,51 @@
+name: APK de teste
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['Documentation/**', '**.md']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      # Mesma chave de teste entre montagens: permite atualizar o app sem desinstalar.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: chave-de-teste-v1
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: npx cap sync android
+      - name: Monta o APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
+      - run: cp android/app/build/outputs/apk/debug/app-debug.apk DeadRun.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DeadRun-apk
+          path: DeadRun.apk
+          if-no-files-found: error
+          retention-days: 30

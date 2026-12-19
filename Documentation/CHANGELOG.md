@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 19/12/2026 — App Android
+- Capacitor 8.7.1, ícone próprio, tela cheia, tela sempre ligada, botão Voltar pausa o jogo.
+- Automação do GitHub Actions que monta o APK de teste.
+
 ## 0.2.0 — 19/12/2026 — Novo gênero e nova heroína
 - Jogo refeito como atirador de portões com multidão.
 - Heroína da ficha no lugar do Faísca. Novo cenário: ponte noturna.

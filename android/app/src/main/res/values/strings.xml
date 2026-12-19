@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Dead Run</string>
+    <string name="title_activity_main">Dead Run</string>
+    <string name="package_name">com.wladimirybanez.deadrun</string>
+    <string name="custom_url_scheme">com.wladimirybanez.deadrun</string>
+</resources>

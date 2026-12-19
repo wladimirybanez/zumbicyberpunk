@@ -17,6 +17,6 @@
 | DR-304 | Sucata e melhorias permanentes | planejada |
 | DR-305 | Trechos especiais: salto, curva, portões móveis | planejada |
 | DR-306 | Rever facilidade das fases 1 a 5 | planejada, depende de DR-106 |
-| DR-801 | APK com Capacitor em serviço online | planejada |
+| DR-801 | APK de teste com Capacitor no GitHub Actions | em revisão, falta instalar em aparelho |
 
 Aceite de DR-106: 30 FPS ou mais na horda da fase 3 em aparelho intermediário.

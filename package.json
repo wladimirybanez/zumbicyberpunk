@@ -11,11 +11,15 @@
     "balance": "vitest run tests/balance.test.ts --disable-console-intercept"
   },
   "dependencies": {
+    "@capacitor/android": "8.7.1",
+    "@capacitor/app": "8.1.2",
+    "@capacitor/core": "8.7.1",
     "@fontsource/barlow-condensed": "^5.3.1",
     "@fontsource/protest-revolution": "^5.3.1",
     "three": "^0.187.0"
   },
   "devDependencies": {
+    "@capacitor/cli": "8.7.1",
     "@types/three": "^0.187.0",
     "typescript": "^7.1.2",
     "vite": "^8.4.4",
